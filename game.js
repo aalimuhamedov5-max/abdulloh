@@ -59,19 +59,20 @@ dirLight.shadow.camera.right = d;
 dirLight.shadow.camera.top = d;
 dirLight.shadow.camera.bottom = -d;
 scene.add(dirLight);
+scene.add(dirLight.target);
 
 // Decorative clouds
 function createClouds() {
   const cloudMat = new THREE.MeshLambertMaterial({ color: 0xffffff, transparent: true, opacity: 0.85 });
-  for (let i = 0; i < 16; i++) {
+  for (let i = 0; i < 28; i++) {
     const cloud = new THREE.Mesh(
       new THREE.BoxGeometry(8 + Math.random() * 10, 2.2, 5 + Math.random() * 6),
       cloudMat
     );
     cloud.position.set(
       (Math.random() - 0.5) * 140,
-      22 + Math.random() * 18,
-      -Math.random() * 140 + 20
+      24 + Math.random() * 20,
+      -Math.random() * 320 + 20
     );
     scene.add(cloud);
   }
@@ -236,21 +237,65 @@ function buildObby() {
   addPlatform(0, 6.5, -110, 6, 1, 6, 0x475569);
   addCheckpoint(0, 7.0, -110, 5);
 
-  // Stage 5: Final Dash to Finish
+  // Stage 5: Stepping Stones
   addPlatform(0, 7.0, -119, 3.2, 1, 3.2, 0x3b82f6);
   addCoin(0, 8.4, -119);
   addPlatform(0, 7.6, -127, 3.2, 1, 3.2, 0x3b82f6);
   addCoin(0, 9.0, -127);
+  addPlatform(0, 8.0, -136, 6, 1, 6, 0x475569);
+  addCheckpoint(0, 8.5, -136, 6);
+
+  // Stage 6: Zig-Zag Moving Sliders
+  addPlatform(0, 8.2, -146, 3.8, 1, 3.8, 0xf59e0b, { axis: "x", range: 5.0, speed: 2.0, phase: 0 });
+  addCoin(0, 9.8, -146);
+  addPlatform(0, 8.6, -156, 3.8, 1, 3.8, 0xf59e0b, { axis: "x", range: 5.0, speed: 2.2, phase: Math.PI });
+  addCoin(0, 10.2, -156);
+  addPlatform(0, 9.0, -166, 6, 1, 6, 0x475569);
+  addCheckpoint(0, 9.5, -166, 7);
+
+  // Stage 7: Lava Gauntlet
+  addPlatform(0, 9.0, -178, 7, 1, 14, 0x64748b);
+  addLava(0, 9.6, -173.5, 7, 0.35, 1.5);
+  addCoin(-1.8, 10.7, -176.5);
+  addLava(0, 9.6, -178.5, 7, 0.35, 1.5);
+  addCoin(1.8, 10.7, -181.0);
+  addLava(0, 9.6, -183.0, 7, 0.35, 1.5);
+  addPlatform(0, 9.5, -193, 6, 1, 6, 0x475569);
+  addCheckpoint(0, 10.0, -193, 8);
+
+  // Stage 8: Sky Elevators
+  addPlatform(-3, 10.8, -203, 3.8, 1, 3.8, 0xec4899, { axis: "y", range: 2.2, speed: 1.8, phase: 0 });
+  addCoin(-3, 13.6, -203);
+  addPlatform(3, 12.2, -212, 3.8, 1, 3.8, 0xec4899, { axis: "y", range: 2.2, speed: 2.0, phase: Math.PI });
+  addCoin(3, 15.0, -212);
+  addPlatform(0, 13.0, -222, 6, 1, 6, 0x475569);
+  addCheckpoint(0, 13.5, -222, 9);
+
+  // Stage 9: Tightrope Beams
+  addPlatform(-2.4, 13.2, -232, 1.3, 1, 9, 0x10b981);
+  addCoin(-2.4, 14.6, -232);
+  addPlatform(2.4, 13.4, -242, 1.3, 1, 9, 0x10b981);
+  addCoin(2.4, 14.8, -242);
+  addPlatform(0, 13.6, -252, 6, 1, 6, 0x475569);
+  addCheckpoint(0, 14.1, -252, 10);
+
+  // Stage 10: Grand Finale Dash
+  addPlatform(0, 13.8, -262, 3.5, 1, 3.5, 0x8b5cf6, { axis: "z", range: 2.5, speed: 2.1, phase: 0 });
+  addCoin(0, 15.4, -262);
+  addPlatform(-3, 14.2, -271, 3.0, 1, 3.0, 0x3b82f6);
+  addCoin(-3, 15.6, -271);
+  addPlatform(3, 14.5, -278, 3.0, 1, 3.0, 0x3b82f6);
+  addCoin(3, 15.9, -278);
 
   // Finish Platform
-  addPlatform(0, 8.0, -138, 10, 1, 10, 0xfacc15);
+  addPlatform(0, 14.8, -290, 10, 1, 10, 0xfacc15);
   const finishMat = new THREE.MeshStandardMaterial({
     color: 0xfef08a,
     emissive: 0xeab308,
     emissiveIntensity: 0.45
   });
   finishPad = new THREE.Mesh(new THREE.BoxGeometry(4, 0.35, 4), finishMat);
-  finishPad.position.set(0, 8.68, -138);
+  finishPad.position.set(0, 15.48, -290);
   scene.add(finishPad);
 }
 buildObby();
@@ -491,6 +536,8 @@ function loadProgress() {
 }
 
 loadProgress();
+stageEl.textContent = `${currentStage} / ${checkpoints.length}`;
+coinsEl.textContent = `${coinCount} / ${coins.length}`;
 
 function resetGame() {
   finished = false;
@@ -696,6 +743,10 @@ function animate(now) {
   rightLeg.rotation.x = -swing;
   leftArm.rotation.x = -swing * 0.8;
   rightArm.rotation.x = swing * 0.8;
+
+  // Keep directional light centered near player for crisp shadows across all stages
+  dirLight.position.set(playerPos.x + 30, playerPos.y + 50, playerPos.z + 25);
+  dirLight.target.position.copy(playerPos);
 
   // Update 3rd-person camera
   const target = new THREE.Vector3(playerPos.x, playerPos.y + 1.8, playerPos.z);
